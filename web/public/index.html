@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>महाभारत — The Eternal Epic (3D Mobile & Desktop)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #140c06; color: #f5e6c8; font-family: system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif; touch-action: none; }
+    #canvas-container { position: fixed; inset: 0; z-index: 0; }
+    .overlay { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; }
+    .interactive { pointer-events: auto; }
+    .hidden { display: none !important; }
+    .panel { background: rgba(20, 12, 6, 0.84); border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 12px; padding: 14px; backdrop-filter: blur(6px); }
+    h1, h2 { color: #f0c95c; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }
+    .btn { background: linear-gradient(135deg, #8b1e1e, #5a1010); color: #f9e4b7; border: 1px solid #d4af37; border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 0.1s; }
+    .btn:active { transform: scale(0.96); }
+    .btn-gold { background: linear-gradient(135deg, #b8860b, #7a5600); color: #fff; }
+    #menu-screen { justify-content: center; align-items: center; text-align: center; gap: 16px; background: radial-gradient(circle, rgba(45,22,10,0.85), rgba(12,6,3,0.96)); }
+    .shloka { color: #ffd97d; font-size: clamp(13px, 2.4vw, 18px); line-height: 1.6; max-width: 680px; }
+    #select-screen { flex-direction: row; flex-wrap: wrap; align-items: stretch; justify-content: space-between; gap: 10px; }
+    .roster-col { width: min(260px, 42vw); max-height: calc(100vh - 28px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .detail-col { width: min(360px, 52vw); max-height: calc(100vh - 28px); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-left: auto; }
+    .char-btn { text-align: left; background: rgba(35, 20, 12, 0.9); border: 1px solid rgba(212,175,55,0.3); color: #f5e6c8; padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+    .char-btn.active { border-color: #ffd700; background: rgba(110, 35, 20, 0.9); }
+    .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .bar-wrap { width: min(200px, 38vw); }
+    .bar { height: 12px; background: rgba(0,0,0,0.6); border: 1px solid #d4af37; border-radius: 6px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; transition: width 0.15s; }
+    .hp-fill { background: linear-gradient(90deg, #c0392b, #e74c3c); }
+    .prana-fill { background: linear-gradient(90deg, #2980b9, #f1c40f); }
+    .status-banner { text-align: center; background: rgba(0,0,0,0.65); border: 1px solid rgba(212,175,55,0.4); border-radius: 8px; padding: 6px 12px; font-size: 13px; color: #ffd97d; max-width: 90vw; margin: 0 auto; }
+    .touch-row { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; }
+    #joystick-zone { width: 126px; height: 126px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 2px solid rgba(212,175,55,0.45); position: relative; touch-action: none; }
+    #joystick-knob { width: 48px; height: 48px; border-radius: 50%; background: rgba(212,175,55,0.75); position: absolute; left: 37px; top: 37px; pointer-events: none; }
+    .action-pad { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .act-btn { width: 74px; height: 74px; border-radius: 50%; font-size: 12px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    @media (max-width: 640px) {
+      .roster-col { width: 100%; max-height: 30vh; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; }
+      .char-btn { min-width: 135px; }
+      .detail-col { width: 100%; max-height: 55vh; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- MAIN MENU -->
+  <div id="menu-screen" class="overlay interactive">
+    <div class="shloka">नारायणं नमस्कृत्य नरं चैव नरोत्तमम् ।<br/>देवीं सरस्वतीं चैव ततो जयमुदीरयेत् ॥</div>
+    <h1 style="font-size: clamp(24px, 5vw, 44px);">महाभारत — THE ETERNAL EPIC</h1>
+    <p style="max-width: 560px; font-size: 14px; color: #d9c5a0;">BORI Critical Edition • 3D Mobile & Desktop Playable Vertical Slice</p>
+    <button class="btn btn-gold interactive" onclick="showSelect()">प्रारम्भ करें / Enter Character Selection</button>
+  </div>
+
+  <!-- CHARACTER SELECT -->
+  <div id="select-screen" class="overlay hidden">
+    <div class="panel roster-col interactive" id="roster-list"></div>
+    <div class="panel detail-col interactive">
+      <h2 id="sel-name"></h2>
+      <div id="sel-title" style="color:#ffd97d;font-size:13px;"></div>
+      <p id="sel-bio" style="font-size:13px;line-height:1.45;"></p>
+      <div id="sel-astras" style="font-size:12px;color:#b8d8ff;"></div>
+      <div id="sel-destiny" style="font-size:12px;color:#f5b7b1;"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+        <button class="btn interactive" onclick="startSabha()">द्यूत सभा (EVT_015) — Perspective</button>
+        <button class="btn btn-gold interactive" onclick="startWar()">कुरुक्षेत्र दिवस 17 (EVT_022) — 3D Battle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DYUTA SABHA -->
+  <div id="sabha-screen" class="overlay hidden" style="justify-content: flex-end;">
+    <div class="panel interactive" style="max-width: 780px; width: 100%; margin: 0 auto;">
+      <h2 id="sabha-title" style="font-size: 18px;"></h2>
+      <p id="sabha-obj" style="font-size: 12px; color: #ffd97d; margin: 4px 0 8px;"></p>
+      <div id="sabha-speaker" style="font-weight: 700; color: #f0c95c;"></div>
+      <p id="sabha-line" style="font-size: 15px; line-height: 1.5; margin: 6px 0 12px;"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-gold interactive" id="sabha-next" onclick="nextSabhaLine()">आगे बढ़ें / Next</button>
+        <button class="btn interactive" onclick="showSelect()">पात्र चयन / Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KURUKSHETRA 3D COMBAT HUD -->
+  <div id="war-screen" class="overlay hidden">
+    <div>
+      <div class="hud-top">
+        <div class="panel bar-wrap">
+          <div style="font-size:12px;" id="p-name">Player</div>
+          <div class="bar"><div class="bar-fill hp-fill" id="p-hp" style="width:100%"></div></div>
+          <div class="bar" style="height:8px;"><div class="bar-fill prana-fill" id="p-prana" style="width:100%"></div></div>
+        </div>
+        <button class="btn interactive" style="padding:6px 12px;font-size:12px;" onclick="showSelect()">Back</button>
+        <div class="panel bar-wrap">
+          <div style="font-size:12px;" id="e-name">Enemy</div>
+          <div class="bar"><div class="bar-fill hp-fill" id="e-hp" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="status-banner" id="war-status" style="margin-top:8px;">कुरुक्षेत्र दिवस 17</div>
+    </div>
+
+    <div class="touch-row">
+      <div id="joystick-zone" class="interactive"><div id="joystick-knob"></div></div>
+      <div class="action-pad">
+        <button class="btn act-btn interactive" onclick="playerAttack()"><span>🏹</span><span>बाण<br/>Attack</span></button>
+        <button class="btn btn-gold act-btn interactive" onclick="playerAstra()"><span>✨</span><span>दिव्यास्त्र<br/>Astra</span></button>
+        <button class="btn act-btn interactive" ontouchstart="setSurrender(true)" ontouchend="setSurrender(false)" onmousedown="setSurrender(true)" onmouseup="setSurrender(false)"><span>🙏</span><span>समर्पण<br/>Kneel</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+    const CHARACTERS = [
+      { id:'CHAR_ARJUNA', nameHi:'अर्जुन (गाण्डीवधारी)', nameEn:'Arjuna', title:'सव्यसाची • धनञ्जय', color:0x1f3d94, gold:0xe0b53d, hp:1000, prana:120,
+        bio:'पाण्डु और कुन्ती के तृतीय पुत्र, भगवान श्रीकृष्ण के सखा और गाण्डीव धनुष के धारक।',
+        astras:'प्राप्त: ब्रह्मास्त्र, पाशुपतास्त्र (मर्यादा से वर्जित), आग्नेयास्त्र | प्रयुक्त: ब्रह्मास्त्र, आग्नेयास्त्र',
+        destiny:'महाप्रस्थान में पतन; स्वर्ग में श्रीकृष्ण और भाइयों से पुनर्मिलन।', astraName:'ब्रह्मास्त्र', astraColor:0xffd54f, astraBlocked:false },
+      { id:'CHAR_KARNA', nameHi:'कर्ण (अङ्गराज)', nameEn:'Karna', title:'सूर्यपुत्र • राधेय', color:0x9e241f, gold:0xf2b82e, hp:1050, prana:115,
+        bio:'सूर्य और कुन्ती के ज्येष्ठ पुत्र, दुर्योधन के अटूट मित्र तथा विजय धनुष के धारक।',
+        astras:'प्राप्त: ब्रह्मास्त्र (शाप से विस्मृत), भार्गवास्त्र, नागास्त्र, वासवी शक्ति (1 बार)',
+        destiny:'17वें दिन रथ का चक्र धँसने पर अर्जुन के अञ्जलिका बाण से वीरगति।', astraName:'नागास्त्र', astraColor:0x2ed152, astraBlocked:false },
+      { id:'CHAR_BHISHMA', nameHi:'भीष्म पितामह', nameEn:'Bhishma', title:'गङ्गापुत्र • देवव्रत', color:0xe0e0d8, gold:0xc7c7d1, hp:1350, prana:110,
+        bio:'शन्तनु और गङ्गा के पुत्र। आजीवन ब्रह्मचर्य की भीष्म प्रतिज्ञा से कौरव पक्ष के प्रथम सेनापति।',
+        astras:'प्राप्त: ब्रह्मास्त्र, प्रस्वापनास्त्र, ऐन्द्रास्त्र | प्रयुक्त: ऐन्द्रास्त्र, वारुणास्त्र',
+        destiny:'10वें दिन शरशय्या पर शयन; उत्तरायण में मोक्ष।', astraName:'ऐन्द्रास्त्र', astraColor:0x82b1ff, astraBlocked:false },
+      { id:'CHAR_DURYODHANA', nameHi:'दुर्योधन', nameEn:'Duryodhana', title:'कुरुराज • सुयोधन', color:0x73141f, gold:0xe6ad26, hp:1300, prana:90,
+        bio:'धृतराष्ट्र और गान्धारी के ज्येष्ठ पुत्र। गदा युद्ध के अद्वितीय महारथी और कर्ण के परम मित्र।',
+        astras:'प्राप्त: कोई दिव्यास्त्र नहीं (बलराम द्वारा गदा युद्ध में पारंगत)',
+        destiny:'18वें दिन भीम के साथ गदा युद्ध में जंघा भंग होने से वीरगति।', astraName:'गदा प्रहार', astraColor:0xff7043, astraBlocked:false },
+      { id:'CHAR_DRAUPADI', nameHi:'द्रौपदी (कृष्णा)', nameEn:'Draupadi', title:'याज्ञसेनी • पाञ्चाली', color:0xc7242e, gold:0xf2c747, hp:750, prana:100,
+        bio:'पाञ्चाल नरेश द्रुपद की यज्ञवेदी से प्रकट, पाँचों पाण्डवों की अर्द्धाङ्गिनी और धर्म की ज्वलन्त वाणी।',
+        astras:'प्राप्त: दिव्य तप एवं न्याय का तेज',
+        destiny:'महाप्रस्थान में सर्वप्रथम प्रस्थान; स्वर्ग में पुनर्मिलन।', astraName:'सत्य-तेज', astraColor:0xffab40, astraBlocked:false }
+    ];
+
+    const SABHA_LINES = {
+      CHAR_DRAUPADI: { obj:'कुरु सभा में न्याय और धर्म का प्रश्न उठाएँ', lines:[
+        { s:'द्रौपदी', t:'सभा के इन वृद्धजनों से मेरा एक ही प्रश्न है—जो स्वयं को हार चुका हो, क्या उसे मुझे दांव पर लगाने का अधिकार था?' },
+        { s:'श्रीकृष्ण (अन्तर्यामी)', t:'हे कृष्णा! जहाँ धर्म का क्षय होता है, वहाँ मेरी रक्षा सदैव उपस्थित है।' }
+      ]},
+      CHAR_KARNA: { obj:'मित्र दुर्योधन के पक्ष में सभा में अपना मत रखें', lines:[
+        { s:'कर्ण', t:'पाँच पतियों की पत्नी के लिए सभा में यह संकोच कैसा? दुःशासन, इनके वस्त्र हर लो!' },
+        { s:'भीम', t:'सूतपुत्र! आज का यह अपमान कुरुक्षेत्र की रणभूमि में तेरे और दुःशासन के रक्त से चुकाया जाएगा!' }
+      ]},
+      CHAR_BHISHMA: { obj:'सभा के धर्म-संकट का साक्षी बनें', lines:[
+        { s:'भीष्म पितामह', t:'धर्म की गति अत्यंत सूक्ष्म है, पुत्री... और मैं अपनी प्रतिज्ञा की बेड़ियों में बंधा हूँ।' },
+        { s:'द्रौपदी', t:'पितामह! अधर्म के समय मौन रहना भी अधर्म का ही समर्थन है।' }
+      ]},
+      CHAR_DURYODHANA: { obj:'द्यूत क्रीड़ा में पाण्डवों की पराजय सुनिश्चित करें', lines:[
+        { s:'दुर्योधन', t:'आज हस्तिनापुर की यह सभा देखेगी कि पाण्डवों का अभिमान कैसे चूर होता है।' },
+        { s:'विकर्ण', t:'भ्राता दुर्योधन! यह द्यूत नहीं, कुरु कुल का सर्वनाश है!' }
+      ]},
+      CHAR_ARJUNA: { obj:'प्रतिज्ञा के बंधन और अपमान की पीड़ा को सहन करें', lines:[
+        { s:'अर्जुन', t:'ज्येष्ठ भ्राता की मर्यादा ने मेरे गाण्डीव को रोक रखा है, किन्तु यह अन्याय भुलाया नहीं जाएगा।' },
+        { s:'युधिष्ठिर', t:'मेरी भूल ने हम सबको इस संकट में डाल दिया, अनुज।' }
+      ]}
+    };
+
+    let activeChar = CHARACTERS[0];
+    let mode = 'menu';
+    let sabhaIdx = 0;
+
+    // Three.js Setup
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x170d06);
+    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const ambient = new THREE.AmbientLight(0xffdfb0, 0.75);
+    scene.add(ambient);
+    const sun = new THREE.DirectionalLight(0xffd28a, 2.0);
+    sun.position.set(10, 18, 12);
+    scene.add(sun);
+
+    const stageGroup = new THREE.Group();
+    scene.add(stageGroup);
+
+    function makeWarrior(charObj) {
+      const g = new THREE.Group();
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 1.0, 6, 12), new THREE.MeshStandardMaterial({ color: charObj.color, roughness: 0.45, metalness: 0.25 }));
+      torso.position.y = 0.95;
+      g.add(torso);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), new THREE.MeshStandardMaterial({ color: 0xbf8e6b, roughness: 0.6 }));
+      head.position.y = 1.82;
+      g.add(head);
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.28, 12), new THREE.MeshStandardMaterial({ color: charObj.gold, metalness: 0.85, roughness: 0.2 }));
+      crown.position.y = 2.12;
+      g.add(crown);
+      return g;
+    }
+
+    let previewMesh = null, playerMesh = null, enemyMesh = null;
+    let playerHP = 1000, playerMaxHP = 1000, playerPrana = 100, playerMaxPrana = 100;
+    let enemyHP = 1050, enemyMaxHP = 1050;
+    let isSurrendering = false, aiTimer = 2.2;
+    const projectiles = [];
+    const keys = {};
+    let joyVec = { x: 0, y: 0 };
+
+    function clearStage() {
+      while (stageGroup.children.length) stageGroup.remove(stageGroup.children[0]);
+      projectiles.length = 0;
+    }
+
+    function buildSelectStage() {
+      clearStage();
+      scene.fog = null;
+      scene.background = new THREE.Color(0x170d06);
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 0.35, 24), new THREE.MeshStandardMaterial({ color: 0x6b4f35, roughness: 0.75 }));
+      ped.position.y = -0.18;
+      stageGroup.add(ped);
+      previewMesh = makeWarrior(activeChar);
+      stageGroup.add(previewMesh);
+      camera.position.set(0, 1.9, 4.4);
+      camera.lookAt(0, 1.1, 0);
+    }
+
+    function buildSabhaStage() {
+      clearStage();
+      scene.fog = null;
+      scene.background = new THREE.Color(0x1f100a);
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(24, 0.4, 28), new THREE.MeshStandardMaterial({ color: 0x9e8468, roughness: 0.3 }));
+      floor.position.y = -0.2;
+      stageGroup.add(floor);
+      for (const x of [-6, 6]) {
+        for (const z of [-6, 0, 6]) {
+          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 6.5, 14), new THREE.MeshStandardMaterial({ color: 0xb8966e, roughness: 0.6 }));
+          p.position.set(x, 3.2, z);
+          stageGroup.add(p);
+        }
+      }
+      const hero = makeWarrior(activeChar);
+      stageGroup.add(hero);
+      camera.position.set(0, 2.4, 8.2);
+      camera.lookAt(0, 1.2, 0);
+    }
+
+    function buildWarStage() {
+      clearStage();
+      scene.background = new THREE.Color(0x472414);
+      scene.fog = new THREE.FogExp2(0x7a4b2a, 0.015);
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0x7d5a38, roughness: 0.9 }));
+      ground.rotation.x = -Math.PI / 2;
+      stageGroup.add(ground);
+
+      const enemyObj = activeChar.id === 'CHAR_KARNA' ? CHARACTERS[0] : CHARACTERS[1];
+      playerMesh = makeWarrior(activeChar);
+      playerMesh.position.set(0, 0, 12);
+      stageGroup.add(playerMesh);
+
+      enemyMesh = makeWarrior(enemyObj);
+      enemyMesh.position.set(0, 0, -12);
+      stageGroup.add(enemyMesh);
+
+      playerMaxHP = activeChar.hp; playerHP = playerMaxHP;
+      playerMaxPrana = activeChar.prana; playerPrana = playerMaxPrana;
+      enemyMaxHP = enemyObj.hp; enemyHP = enemyMaxHP;
+
+      document.getElementById('p-name').textContent = activeChar.nameHi;
+      document.getElementById('e-name').textContent = enemyObj.nameHi;
+      document.getElementById('war-status').textContent =
+        activeChar.id === 'CHAR_KARNA'
+          ? 'दिवस 17: कर्ण के रथ का चक्र धरती में धँस चुका है — अर्जुन से महासंग्राम!'
+          : `कुरुक्षेत्र दिवस 17: ${activeChar.nameHi} बनाम ${enemyObj.nameHi}`;
+      updateWarHUD();
+    }
+
+    function updateWarHUD() {
+      document.getElementById('p-hp').style.width = `${(playerHP / playerMaxHP) * 100}%`;
+      document.getElementById('p-prana').style.width = `${(playerPrana / playerMaxPrana) * 100}%`;
+      document.getElementById('e-hp').style.width = `${(enemyHP / enemyMaxHP) * 100}%`;
+    }
+
+    function spawnProjectile(fromMesh, toMesh, color, dmg, isAstra) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(isAstra ? 0.42 : 0.16, 10, 10),
+        new THREE.MeshBasicMaterial({ color }));
+      m.position.copy(fromMesh.position).add(new THREE.Vector3(0, 1.3, 0));
+      stageGroup.add(m);
+      const dir = new THREE.Vector3().subVectors(toMesh.position, fromMesh.position).normalize();
+      projectiles.push({ mesh: m, dir, target: toMesh, dmg, life: 1.5 });
+    }
+
+    window.playerAttack = () => {
+      if (mode !== 'war' || playerHP <= 0 || enemyHP <= 0 || isSurrendering) return;
+      spawnProjectile(playerMesh, enemyMesh, 0xffe082, 48, false);
+    };
+
+    window.playerAstra = () => {
+      if (mode !== 'war' || playerHP <= 0 || enemyHP <= 0 || isSurrendering) return;
+      if (playerPrana < 40) { document.getElementById('war-status').textContent = 'अपर्याप्त प्राण-शक्ति!'; return; }
+      playerPrana -= 40;
+      document.getElementById('war-status').textContent = `${activeChar.astraName} का संधान!`;
+      spawnProjectile(playerMesh, enemyMesh, activeChar.astraColor, 210, true);
+      updateWarHUD();
+    };
+
+    window.setSurrender = (val) => { isSurrendering = val; };
+
+    function setScreen(id) {
+      for (const s of ['menu-screen', 'select-screen', 'sabha-screen', 'war-screen']) {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+      }
+    }
+
+    function renderRoster() {
+      const list = document.getElementById('roster-list');
+      list.innerHTML = '';
+      for (const c of CHARACTERS) {
+        const b = document.createElement('button');
+        b.className = 'char-btn' + (c.id === activeChar.id ? ' active' : '');
+        b.textContent = `${c.nameHi} (${c.nameEn})`;
+        b.onclick = () => { activeChar = c; renderRoster(); updateDetails(); buildSelectStage(); };
+        list.appendChild(b);
+      }
+    }
+
+    function updateDetails() {
+      document.getElementById('sel-name').textContent = `${activeChar.nameHi} — ${activeChar.nameEn}`;
+      document.getElementById('sel-title').textContent = activeChar.title;
+      document.getElementById('sel-bio').textContent = activeChar.bio;
+      document.getElementById('sel-astras').textContent = activeChar.astras;
+      document.getElementById('sel-destiny').textContent = 'अन्तिम गति: ' + activeChar.destiny;
+    }
+
+    window.showSelect = () => {
+      mode = 'select';
+      setScreen('select-screen');
+      renderRoster();
+      updateDetails();
+      buildSelectStage();
+    };
+
+    window.startSabha = () => {
+      mode = 'sabha';
+      sabhaIdx = 0;
+      setScreen('sabha-screen');
+      buildSabhaStage();
+      renderSabhaLine();
+    };
+
+    function renderSabhaLine() {
+      const p = SABHA_LINES[activeChar.id] || SABHA_LINES.CHAR_DRAUPADI;
+      document.getElementById('sabha-title').textContent = `द्यूत सभा (EVT_015) — ${activeChar.nameHi}`;
+      document.getElementById('sabha-obj').textContent = `उद्देश्य: ${p.obj}`;
+      if (sabhaIdx < p.lines.length) {
+        document.getElementById('sabha-speaker').textContent = p.lines[sabhaIdx].s;
+        document.getElementById('sabha-line').textContent = p.lines[sabhaIdx].t;
+        document.getElementById('sabha-next').textContent = 'आगे बढ़ें / Next';
+      } else {
+        document.getElementById('sabha-speaker').textContent = 'Canonical Outcome';
+        document.getElementById('sabha-line').textContent = 'पाण्डवों को 12 वर्ष वनवास तथा 1 वर्ष अज्ञातवास का दण्ड प्राप्त हुआ।';
+        document.getElementById('sabha-next').textContent = 'कुरुक्षेत्र दिवस 17 पर जाएँ';
+      }
+    }
+
+    window.nextSabhaLine = () => {
+      const p = SABHA_LINES[activeChar.id] || SABHA_LINES.CHAR_DRAUPADI;
+      if (sabhaIdx < p.lines.length) { sabhaIdx++; renderSabhaLine(); }
+      else startWar();
+    };
+
+    window.startWar = () => {
+      mode = 'war';
+      setScreen('war-screen');
+      buildWarStage();
+    };
+
+    // Keyboard + Mobile Touch Joystick
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (e.code === 'KeyQ') window.playerAstra();
+      if (e.code === 'KeyX') isSurrendering = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+      if (e.code === 'KeyX') isSurrendering = false;
+    });
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (mode === 'war' && e.button === 0) window.playerAttack();
+    });
+
+    const joyZone = document.getElementById('joystick-zone');
+    const joyKnob = document.getElementById('joystick-knob');
+    let joyActive = false;
+    function updateJoy(clientX, clientY) {
+      const r = joyZone.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let dx = (clientX - cx) / 42, dy = (clientY - cy) / 42;
+      const len = Math.hypot(dx, dy);
+      if (len > 1) { dx /= len; dy /= len; }
+      joyVec = { x: dx, y: dy };
+      joyKnob.style.left = `${37 + dx * 32}px`;
+      joyKnob.style.top = `${37 + dy * 32}px`;
+    }
+    joyZone.addEventListener('pointerdown', (e) => { joyActive = true; joyZone.setPointerCapture(e.pointerId); updateJoy(e.clientX, e.clientY); });
+    joyZone.addEventListener('pointermove', (e) => { if (joyActive) updateJoy(e.clientX, e.clientY); });
+    joyZone.addEventListener('pointerup', () => { joyActive = false; joyVec = { x: 0, y: 0 }; joyKnob.style.left = '37px'; joyKnob.style.top = '37px'; });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    let last = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+
+      if (mode === 'select' && previewMesh) previewMesh.rotation.y += 0.6 * dt;
+      if (mode === 'war' && playerMesh && enemyMesh) {
+        playerPrana = Math.min(playerMaxPrana, playerPrana + 7 * dt);
+        if (!isSurrendering && playerHP > 0) {
+          let mx = joyVec.x, mz = joyVec.y;
+          if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+          if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+          if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
+          if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
+          playerMesh.position.x = THREE.MathUtils.clamp(playerMesh.position.x + mx * 7 * dt, -35, 35);
+          playerMesh.position.z = THREE.MathUtils.clamp(playerMesh.position.z + mz * 7 * dt, -35, 35);
+        }
+        playerMesh.lookAt(enemyMesh.position.x, 0, enemyMesh.position.z);
+        enemyMesh.lookAt(playerMesh.position.x, 0, playerMesh.position.z);
+
+        camera.position.lerp(new THREE.Vector3(playerMesh.position.x, 4.2, playerMesh.position.z + 7.5), 0.1);
+        camera.lookAt(enemyMesh.position.x, 1.2, enemyMesh.position.z);
+
+        aiTimer -= dt;
+        if (aiTimer <= 0 && enemyHP > 0 && playerHP > 0) {
+          aiTimer = 2.3;
+          spawnProjectile(enemyMesh, playerMesh, 0xff7043, 40, false);
+        }
+
+        for (let i = projectiles.length - 1; i >= 0; i--) {
+          const p = projectiles[i];
+          p.mesh.position.addScaledVector(p.dir, 26 * dt);
+          p.life -= dt;
+          if (p.mesh.position.distanceTo(p.target.position.clone().add(new THREE.Vector3(0, 1.1, 0))) < 1.3) {
+            if (p.target === enemyMesh) enemyHP = Math.max(0, enemyHP - p.dmg);
+            else if (!isSurrendering) playerHP = Math.max(0, playerHP - p.dmg);
+            stageGroup.remove(p.mesh);
+            projectiles.splice(i, 1);
+            if (enemyHP <= 0) document.getElementById('war-status').textContent = 'विजय! कुरुक्षेत्र का महासंग्राम पूर्ण हुआ!';
+            if (playerHP <= 0) document.getElementById('war-status').textContent = 'योद्धा आहत हुआ! Back दबाकर पुनः प्रयास करें।';
+          } else if (p.life <= 0) {
+            stageGroup.remove(p.mesh);
+            projectiles.splice(i, 1);
+          }
+        }
+        updateWarHUD();
+      }
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

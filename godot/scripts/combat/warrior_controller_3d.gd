@@ -15,6 +15,7 @@ var current_prana: float = 100.0
 var selected_astra_index: int = 0
 var is_surrendering: bool = false
 var is_wheel_sunk: bool = false
+var virtual_move_input: Vector2 = Vector2.ZERO
 var _ai_attack_timer: float = 2.0
 
 @onready var spring_arm: SpringArm3D = $SpringArm3D
@@ -72,13 +73,16 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 func _process_player_input(_delta: float) -> void:
-	is_surrendering = Input.is_action_pressed("surrender_narayanastra")
+	if Input.is_action_pressed("surrender_narayanastra"):
+		is_surrendering = true
 	if is_surrendering:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		return
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if virtual_move_input.length() > 0.05:
+		input_dir = virtual_move_input
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	var spd := character_data.move_speed if character_data else 6.5
 	if direction:
@@ -92,6 +96,17 @@ func _process_player_input(_delta: float) -> void:
 		_fire_conventional_arrow()
 	if Input.is_action_just_pressed("invoke_astra"):
 		_try_invoke_selected_astra()
+
+func mobile_attack_pressed() -> void:
+	if is_player_controlled and current_health > 0.0:
+		_fire_conventional_arrow()
+
+func mobile_astra_pressed() -> void:
+	if is_player_controlled and current_health > 0.0:
+		_try_invoke_selected_astra()
+
+func mobile_surrender_set(active: bool) -> void:
+	is_surrendering = active
 
 func _process_ai(delta: float) -> void:
 	if enemy_target == null or enemy_target.current_health <= 0.0:

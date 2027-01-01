@@ -124,4 +124,90 @@ offset_right = 180.0
 offset_bottom = 156.0
 text = "पात्र चयन पर लौटें"
 
+[node name="MobileDPad" type="GridContainer" parent="CanvasLayer/HUD"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -210.0
+offset_right = 220.0
+offset_bottom = -28.0
+columns = 3
+
+[node name="Spacer1" type="Control" parent="CanvasLayer/HUD/MobileDPad"]
+layout_mode = 2
+
+[node name="BtnUp" type="Button" parent="CanvasLayer/HUD/MobileDPad"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+text = "▲"
+
+[node name="Spacer2" type="Control" parent="CanvasLayer/HUD/MobileDPad"]
+layout_mode = 2
+
+[node name="BtnLeft" type="Button" parent="CanvasLayer/HUD/MobileDPad"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+text = "◀"
+
+[node name="Spacer3" type="Control" parent="CanvasLayer/HUD/MobileDPad"]
+layout_mode = 2
+
+[node name="BtnRight" type="Button" parent="CanvasLayer/HUD/MobileDPad"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+text = "▶"
+
+[node name="Spacer4" type="Control" parent="CanvasLayer/HUD/MobileDPad"]
+layout_mode = 2
+
+[node name="BtnDown" type="Button" parent="CanvasLayer/HUD/MobileDPad"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+text = "▼"
+
+[node name="MobileActions" type="HBoxContainer" parent="CanvasLayer/HUD"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -110.0
+offset_right = -28.0
+offset_bottom = -28.0
+theme_override_constants/separation = 12
+
+[node name="BtnAttack" type="Button" parent="CanvasLayer/HUD/MobileActions"]
+custom_minimum_size = Vector2(100, 68)
+layout_mode = 2
+text = "बाण
+Attack"
+
+[node name="BtnAstra" type="Button" parent="CanvasLayer/HUD/MobileActions"]
+custom_minimum_size = Vector2(100, 68)
+layout_mode = 2
+text = "दिव्यास्त्र
+Astra"
+
+[node name="BtnSurrender" type="Button" parent="CanvasLayer/HUD/MobileActions"]
+custom_minimum_size = Vector2(100, 68)
+layout_mode = 2
+text = "समर्पण
+Surrender"
+
 [connection signal="pressed" from="CanvasLayer/HUD/BackButton" to="." method="_on_back_pressed"]
+[connection signal="button_down" from="CanvasLayer/HUD/MobileDPad/BtnUp" to="." method="_on_move_pad" binds= [Vector2(0, -1)]]
+[connection signal="button_up" from="CanvasLayer/HUD/MobileDPad/BtnUp" to="." method="_on_move_release"]
+[connection signal="button_down" from="CanvasLayer/HUD/MobileDPad/BtnDown" to="." method="_on_move_pad" binds= [Vector2(0, 1)]]
+[connection signal="button_up" from="CanvasLayer/HUD/MobileDPad/BtnDown" to="." method="_on_move_release"]
+[connection signal="button_down" from="CanvasLayer/HUD/MobileDPad/BtnLeft" to="." method="_on_move_pad" binds= [Vector2(-1, 0)]]
+[connection signal="button_up" from="CanvasLayer/HUD/MobileDPad/BtnLeft" to="." method="_on_move_release"]
+[connection signal="button_down" from="CanvasLayer/HUD/MobileDPad/BtnRight" to="." method="_on_move_pad" binds= [Vector2(1, 0)]]
+[connection signal="button_up" from="CanvasLayer/HUD/MobileDPad/BtnRight" to="." method="_on_move_release"]
+[connection signal="pressed" from="CanvasLayer/HUD/MobileActions/BtnAttack" to="." method="_on_mobile_attack_pressed"]
+[connection signal="pressed" from="CanvasLayer/HUD/MobileActions/BtnAstra" to="." method="_on_mobile_astra_pressed"]
+[connection signal="button_down" from="CanvasLayer/HUD/MobileActions/BtnSurrender" to="." method="_on_mobile_surrender_down"]
+[connection signal="button_up" from="CanvasLayer/HUD/MobileActions/BtnSurrender" to="." method="_on_mobile_surrender_up"]

@@ -48,3 +48,27 @@ func _on_defeat(_defeated_id: String) -> void:
 
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/ui/character_select.tscn")
+
+func _on_move_pad(dir: Vector2) -> void:
+	if player_warrior:
+		player_warrior.virtual_move_input = dir
+
+func _on_move_release() -> void:
+	if player_warrior:
+		player_warrior.virtual_move_input = Vector2.ZERO
+
+func _on_mobile_attack_pressed() -> void:
+	if player_warrior:
+		player_warrior.mobile_attack_pressed()
+
+func _on_mobile_astra_pressed() -> void:
+	if player_warrior:
+		player_warrior.mobile_astra_pressed()
+
+func _on_mobile_surrender_down() -> void:
+	if player_warrior:
+		player_warrior.mobile_surrender_set(true)
+
+func _on_mobile_surrender_up() -> void:
+	if player_warrior:
+		player_warrior.mobile_surrender_set(false)
