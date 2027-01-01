@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AstraData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/astra_data.gd" id="1_astra"]
+
+[resource]
+script = ExtResource("1_astra")
+astra_id = "ASTRA_PASHUPATA"
+sanskrit_name = "पाशुपतास्त्र"
+hindi_name = "पाशुपतास्त्र"
+english_name = "Pashupatastra"
+associated_deity = "Shiva (Pashupati)"
+behavior = 1
+possessed_by = PackedStringArray("CHAR_ARJUNA")
+actually_used_by = PackedStringArray()
+counter_astra_ids = PackedStringArray()
+requires_surrender_to_survive = false
+single_use_only = false
+locked_by_dharma_restraint = true
+scriptural_note = "Granted to Arjuna by Shiva after Kirata-Arjuna duel. Held back throughout Kurukshetra to avoid world destruction."
+prana_cost = 100.0
+base_damage = 999.0
+cooldown_sec = 60.0
+vfx_primary_color = Color(0.45, 0.72, 1.0, 1)
+vfx_secondary_color = Color(0.65, 0.25, 0.95, 1)
+invocation_shloka_id = "SHLOKA_003"

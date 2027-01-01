@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/character_data.gd" id="1_char"]
+
+[resource]
+script = ExtResource("1_char")
+character_id = "CHAR_BHISHMA"
+display_name_en = "Bhishma"
+display_name_hi = "भीष्म पितामह"
+title_sanskrit = "गङ्गापुत्र • देवव्रत"
+allegiance = 1
+archetype = 0
+is_playable_campaign = true
+biography_hi = "महाराज शन्तनु और देवी गङ्गा के पुत्र। आजीवन ब्रह्मचर्य और हस्तिनापुर की रक्षा की भीष्म प्रतिज्ञा के कारण कौरव पक्ष के प्रथम सेनापति।"
+biography_en = "Son of Shantanu and Ganga. Bound by his vow of celibacy and loyalty to Hastinapura, serving as first Kaurava Senapati for 10 days."
+family_lineage = "Kuru • Son of Shantanu & Ganga"
+gurus = PackedStringArray("Parashurama", "Brihaspati", "Shukracharya")
+final_destiny = "Falls on Sharashayya on Day 10; delivers Shanti/Anushasana wisdom; attains Moksha at Uttarayana."
+max_health = 1350.0
+max_prana = 110.0
+move_speed = 5.8
+primary_weapon_id = "WPN_BHISHMA_BOW"
+possessed_astra_ids = PackedStringArray("ASTRA_BRAHMASTRA", "ASTRA_PRASVAPANA", "ASTRA_AINDRA", "ASTRA_VARUNA")
+actually_used_astra_ids = PackedStringArray("ASTRA_AINDRA", "ASTRA_VARUNA")
+primary_color = Color(0.88, 0.88, 0.85, 1)
+accent_gold_color = Color(0.78, 0.78, 0.82, 1)
+skin_tone = Color(0.82, 0.68, 0.58, 1)
+crown_style = "silver_circlet"
+theme_leitmotif_id = "theme_bhishma"

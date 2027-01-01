@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="TimelineEventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/timeline_event_data.gd" id="1_evt"]
+
+[resource]
+script = ExtResource("1_evt")
+event_id = "EVT_022"
+parva_number = 8
+parva_name = "Karna Parva"
+title_en = "Kurukshetra Day 17 — Arjuna vs Karna"
+title_hi = "कुरुक्षेत्र सप्तदश दिवस — अर्जुन बनाम कर्ण"
+location_id = "LOC_KURUKSHETRA"
+canonical_outcome = "Karna's chariot wheel sinks; his Brahmastra mantra fails; Arjuna slays Karna with the Anjalika arrow."
+scene_path = "res://scenes/combat/kurukshetra_day17.tscn"
+perspectives = {
+"CHAR_ARJUNA": {
+"lines": [{
+"speaker": "श्रीकृष्ण",
+"text": "पार्थ! जब अभिमन्यु निःशस्त्र था, तब इनका धर्म कहाँ था? गाण्डीव उठाओ और अञ्जलिका बाण का संधान करो!"
+}, {
+"speaker": "अर्जुन",
+"text": "गाण्डीव की टंकार आज इस युग के सबसे बड़े द्वंद्व का निर्णय करेगी।"
+}],
+"objective_hi": "कर्ण को परास्त कर कुरुक्षेत्र के 17वें दिन विजय प्राप्त करें",
+"perspective_summary_hi": "गाण्डीव और विजय धनुष का महासंग्राम; श्रीकृष्ण के मार्गदर्शन में अंतिम प्रहार।"
+},
+"CHAR_KARNA": {
+"lines": [{
+"speaker": "कर्ण",
+"text": "रथ का चक्र धरती में धँस गया... और परशुराम का शाप! हे पार्थ, रथ का चक्र निकलने तक प्रतीक्षा करो!"
+}, {
+"speaker": "श्रीकृष्ण",
+"text": "हे राधेय! द्यूत सभा और चक्रव्यूह में तुमने किस धर्म की प्रतीक्षा की थी?"
+}],
+"objective_hi": "दुर्योधन के लिए अन्तिम श्वास तक युद्ध करें",
+"perspective_summary_hi": "नागास्त्र, भार्गवास्त्र और परशुराम के शाप के बीच कर्ण का त्रासद और वीरतापूर्ण अंत।"
+}
+}

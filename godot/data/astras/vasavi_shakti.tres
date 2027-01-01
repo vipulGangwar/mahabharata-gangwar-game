@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AstraData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/astra_data.gd" id="1_astra"]
+
+[resource]
+script = ExtResource("1_astra")
+astra_id = "WPN_VASAVI_SHAKTI"
+sanskrit_name = "वासवी शक्ति"
+hindi_name = "वासवी शक्ति"
+english_name = "Vasavi Shakti"
+associated_deity = "Indra"
+behavior = 7
+possessed_by = PackedStringArray("CHAR_KARNA")
+actually_used_by = PackedStringArray("CHAR_KARNA")
+counter_astra_ids = PackedStringArray()
+requires_surrender_to_survive = false
+single_use_only = true
+locked_by_dharma_restraint = false
+scriptural_note = "Single-use infallible dart granted by Indra in exchange for Kavacha-Kundala; Karna expended it on Ghatotkacha on Night 14."
+prana_cost = 70.0
+base_damage = 500.0
+cooldown_sec = 999.0
+vfx_primary_color = Color(1.0, 0.92, 0.35, 1)
+vfx_secondary_color = Color(0.95, 0.95, 1.0, 1)
+invocation_shloka_id = ""

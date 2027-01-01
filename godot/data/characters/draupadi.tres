@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/character_data.gd" id="1_char"]
+
+[resource]
+script = ExtResource("1_char")
+character_id = "CHAR_DRAUPADI"
+display_name_en = "Draupadi"
+display_name_hi = "द्रौपदी (कृष्णा)"
+title_sanskrit = "याज्ञसेनी • पाञ्चाली"
+allegiance = 0
+archetype = 4
+is_playable_campaign = true
+biography_hi = "पाञ्चाल नरेश द्रुपद की यज्ञवेदी से प्रकट। पाँचों पाण्डवों की अर्द्धाङ्गिनी, इन्द्रप्रस्थ की साम्राज्ञी तथा धर्म और न्याय की ज्वलन्त वाणी।"
+biography_en = "Born from King Drupada's sacred yajna fire. Empress of Indraprastha and moral catalyst of the Kuru Sabha."
+family_lineage = "Panchala • Daughter of Drupada"
+gurus = PackedStringArray()
+final_destiny = "First to fall during the Himalayan Mahaprasthana ascent; reunites in Svarga."
+max_health = 750.0
+max_prana = 100.0
+move_speed = 6.2
+primary_weapon_id = "WPN_NONE"
+possessed_astra_ids = PackedStringArray()
+actually_used_astra_ids = PackedStringArray()
+primary_color = Color(0.78, 0.14, 0.18, 1)
+accent_gold_color = Color(0.95, 0.78, 0.28, 1)
+skin_tone = Color(0.58, 0.4, 0.3, 1)
+crown_style = "panchali_tiara"
+theme_leitmotif_id = "theme_draupadi"
