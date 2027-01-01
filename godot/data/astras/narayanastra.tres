@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AstraData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/astra_data.gd" id="1_astra"]
+
+[resource]
+script = ExtResource("1_astra")
+astra_id = "ASTRA_NARAYANA"
+sanskrit_name = "नारायणास्त्र"
+hindi_name = "नारायणास्त्र"
+english_name = "Narayanastra"
+associated_deity = "Narayana (Vishnu)"
+behavior = 2
+possessed_by = PackedStringArray("CHAR_ASHWATTHAMA", "CHAR_DRONA")
+actually_used_by = PackedStringArray("CHAR_ASHWATTHAMA")
+counter_astra_ids = PackedStringArray()
+requires_surrender_to_survive = true
+single_use_only = true
+locked_by_dharma_restraint = false
+scriptural_note = "Used once by Ashwatthama on Day 15. Multiplies with resistance; neutralized only by laying down arms and surrendering."
+prana_cost = 80.0
+base_damage = 350.0
+cooldown_sec = 45.0
+vfx_primary_color = Color(1.0, 0.65, 0.15, 1)
+vfx_secondary_color = Color(0.95, 0.25, 0.1, 1)
+invocation_shloka_id = "SHLOKA_004"

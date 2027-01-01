@@ -1,0 +1,99 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/environments/dyuta_sabha.gd" id="1_ds"]
+
+[sub_resource type="Environment" id="Environment_sabha"]
+background_mode = 1
+background_color = Color(0.12, 0.06, 0.04, 1)
+ambient_light_color = Color(0.9, 0.65, 0.4, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(24, 0.4, 30)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_marble"]
+albedo_color = Color(0.68, 0.58, 0.46, 1)
+roughness = 0.28
+metallic = 0.1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pillar"]
+top_radius = 0.45
+bottom_radius = 0.55
+height = 7.0
+
+[node name="DyutaSabha3D" type="Node3D"]
+script = ExtResource("1_ds")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_sabha")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8, -0.4, 0.45, 0, 0.75, 0.66, -0.6, -0.53, 0.6, 6, 9, 6)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 1.8
+shadow_enabled = true
+
+[node name="SabhaFloor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("BoxMesh_floor")
+surface_material_override/0 = SubResource("StandardMaterial3D_marble")
+
+[node name="PillarL1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.5, -5)
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="PillarR1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.5, -5)
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="SabhaCamera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.96, 0.27, 0, -0.27, 0.96, 0, 2.5, 9.0)
+current = true
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="DialoguePanel" type="PanelContainer" parent="CanvasLayer"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -250.0
+offset_right = -48.0
+offset_bottom = -24.0
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/DialoguePanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="EventTitle" type="Label" parent="CanvasLayer/DialoguePanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+
+[node name="ObjectiveLabel" type="Label" parent="CanvasLayer/DialoguePanel/VBox"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="SpeakerLabel" type="Label" parent="CanvasLayer/DialoguePanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+
+[node name="LineLabel" type="Label" parent="CanvasLayer/DialoguePanel/VBox"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="CanvasLayer/DialoguePanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="NextButton" type="Button" parent="CanvasLayer/DialoguePanel/VBox/Buttons"]
+layout_mode = 2
+text = "आगे बढ़ें / Next"
+
+[node name="BackButton" type="Button" parent="CanvasLayer/DialoguePanel/VBox/Buttons"]
+layout_mode = 2
+text = "पात्र चयन पर लौटें"
+
+[connection signal="pressed" from="CanvasLayer/DialoguePanel/VBox/Buttons/NextButton" to="." method="_on_next_pressed"]
+[connection signal="pressed" from="CanvasLayer/DialoguePanel/VBox/Buttons/BackButton" to="." method="_on_back_pressed"]

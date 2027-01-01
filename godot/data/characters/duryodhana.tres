@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/character_data.gd" id="1_char"]
+
+[resource]
+script = ExtResource("1_char")
+character_id = "CHAR_DURYODHANA"
+display_name_en = "Duryodhana"
+display_name_hi = "दुर्योधन"
+title_sanskrit = "कुरुराज • सुयोधन"
+allegiance = 1
+archetype = 1
+is_playable_campaign = true
+biography_hi = "धृतराष्ट्र और गान्धारी के ज्येष्ठ पुत्र। गदा युद्ध के अद्वितीय महारथी और कर्ण के परम मित्र। हस्तिनापुर के सिंहासन के लिए अटल।"
+biography_en = "Eldest son of Dhritarashtra and Gandhari. Master of the Gada (mace) trained by Balarama and steadfast friend of Karna."
+family_lineage = "Kuru (Kaurava) • Eldest of 100 sons"
+gurus = PackedStringArray("Dronacharya", "Balarama")
+final_destiny = "Thighs shattered by Bhima in Day 18 Gada Yuddha; attains warrior Svarga."
+max_health = 1300.0
+max_prana = 90.0
+move_speed = 6.0
+primary_weapon_id = "WPN_DURYODHANA_GADA"
+possessed_astra_ids = PackedStringArray()
+actually_used_astra_ids = PackedStringArray()
+primary_color = Color(0.45, 0.08, 0.12, 1)
+accent_gold_color = Color(0.9, 0.68, 0.15, 1)
+skin_tone = Color(0.8, 0.62, 0.48, 1)
+crown_style = "hastinapur_spiked"
+theme_leitmotif_id = "theme_duryodhana"

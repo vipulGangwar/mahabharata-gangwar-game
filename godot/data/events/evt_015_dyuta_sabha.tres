@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="TimelineEventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/timeline_event_data.gd" id="1_evt"]
+
+[resource]
+script = ExtResource("1_evt")
+event_id = "EVT_015"
+parva_number = 2
+parva_name = "Sabha Parva"
+title_en = "Dyuta Sabha (The Dice Game & Draupadi Vastraharana)"
+title_hi = "द्यूत सभा एवं द्रौपदी वस्त्रहरण"
+location_id = "LOC_HASTINAPURA_SABHA"
+canonical_outcome = "Pandavas lose their kingdom and are sentenced to 12 years Vanavasa + 1 year Ajnatavasa."
+scene_path = "res://scenes/environments/dyuta_sabha.tscn"
+perspectives = {
+"CHAR_BHISHMA": {
+"lines": [{
+"speaker": "भीष्म पितामह",
+"text": "धर्म की गति अत्यंत सूक्ष्म है, पुत्री... मैं अपनी प्रतिज्ञा की बेड़ियों में बंधा हूँ।"
+}, {
+"speaker": "द्रौपदी",
+"text": "पितामह! जो स्वयं हार चुका हो, क्या उसे मुझे दांव पर लगाने का अधिकार था?"
+}],
+"objective_hi": "सभा के धर्म-संकट का साक्षी बनें",
+"perspective_summary_hi": "हस्तिनापुर की राजप्रतिज्ञा और धर्म के सूक्ष्म द्वंद्व के बीच भीष्म का मौन।"
+},
+"CHAR_DRAUPADI": {
+"lines": [{
+"speaker": "द्रौपदी",
+"text": "सभा के इन वृद्धजनों से मेरा एक ही प्रश्न है—धर्म ने ही मुझे दासी बनाया या अधर्म ने?"
+}, {
+"speaker": "श्रीकृष्ण (अन्तर्यामी)",
+"text": "हे कृष्णा! जहाँ धर्म का क्षय होता है, वहाँ मेरी रक्षा सदैव उपस्थित है।"
+}],
+"objective_hi": "कुरु सभा में न्याय और धर्म का प्रश्न उठाएँ",
+"perspective_summary_hi": "अन्याय के विरुद्ध द्रौपदी का तेजस्वी प्रश्न और श्रीकृष्ण की दिव्य रक्षा।"
+},
+"CHAR_DURYODHANA": {
+"lines": [{
+"speaker": "दुर्योधन",
+"text": "आज हस्तिनापुर की यह सभा देखेगी कि पाण्डवों का अभिमान कैसे चूर होता है।"
+}, {
+"speaker": "विकर्ण",
+"text": "भ्राता दुर्योधन! यह द्यूत नहीं, कुल का सर्वनाश है!"
+}],
+"objective_hi": "द्यूत क्रीड़ा में पाण्डवों की पराजय सुनिश्चित करें",
+"perspective_summary_hi": "शकुनि के पासों और सत्ता के मद में कुरु वंश के विनाश का बीजारोपण।"
+},
+"CHAR_KARNA": {
+"lines": [{
+"speaker": "कर्ण",
+"text": "पाँच पतियों की पत्नी के लिए सभा में यह संकोच कैसा? दुःशासन, इनके वस्त्र हर लो!"
+}, {
+"speaker": "भीम",
+"text": "सूतपुत्र! आज का यह अपमान कुरुक्षेत्र की रणभूमि में तेरे और दुःशासन के रक्त से चुकाया जाएगा!"
+}],
+"objective_hi": "मित्र दुर्योधन के पक्ष में सभा में अपना मत रखें",
+"perspective_summary_hi": "बोरि आलोचनात्मक संस्करण के अनुसार कर्ण का कठोर आदेश और भीम की भीषण प्रतिज्ञा।"
+}
+}

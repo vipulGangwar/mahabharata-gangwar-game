@@ -1,0 +1,119 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/character_select.gd" id="1_cs"]
+[ext_resource type="PackedScene" path="res://scenes/characters/warrior_3d.tscn" id="2_war"]
+
+[sub_resource type="Environment" id="Environment_stage"]
+background_mode = 1
+background_color = Color(0.09, 0.06, 0.04, 1)
+ambient_light_color = Color(0.85, 0.72, 0.55, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pedestal"]
+top_radius = 1.6
+bottom_radius = 1.9
+height = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone"]
+albedo_color = Color(0.45, 0.34, 0.24, 1)
+roughness = 0.75
+
+[node name="CharacterSelect3D" type="Node3D"]
+script = ExtResource("1_cs")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_stage")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.86, -0.35, 0.35, 0, 0.7, 0.71, -0.5, -0.61, 0.6, 5, 7, 5)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 2.0
+shadow_enabled = true
+
+[node name="StageCamera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.96, 0.26, 0, -0.26, 0.96, 0, 1.8, 4.4)
+current = true
+
+[node name="TurntablePivot" type="Node3D" parent="."]
+
+[node name="Pedestal" type="MeshInstance3D" parent="TurntablePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("CylinderMesh_pedestal")
+surface_material_override/0 = SubResource("StandardMaterial3D_stone")
+
+[node name="PreviewWarrior" parent="TurntablePivot" instance=ExtResource("2_war")]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="UI" type="Control" parent="CanvasLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="LeftPanel" type="PanelContainer" parent="CanvasLayer/UI"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 340.0
+offset_bottom = -24.0
+
+[node name="RosterList" type="VBoxContainer" parent="CanvasLayer/UI/LeftPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="Label" parent="CanvasLayer/UI/LeftPanel/RosterList"]
+layout_mode = 2
+text = "पात्र चयन / SELECT HERO"
+horizontal_alignment = 1
+
+[node name="RightPanel" type="PanelContainer" parent="CanvasLayer/UI"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -460.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/UI/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="NameLabel" type="Label" parent="CanvasLayer/UI/RightPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "अर्जुन"
+
+[node name="TitleLabel" type="Label" parent="CanvasLayer/UI/RightPanel/VBox"]
+layout_mode = 2
+text = "सव्यसाची • धनञ्जय"
+
+[node name="BioLabel" type="Label" parent="CanvasLayer/UI/RightPanel/VBox"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="AstraLabel" type="Label" parent="CanvasLayer/UI/RightPanel/VBox"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="DestinyLabel" type="Label" parent="CanvasLayer/UI/RightPanel/VBox"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="LaunchSabhaButton" type="Button" parent="CanvasLayer/UI/RightPanel/VBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "द्यूत सभा (EVT_015) — इस पात्र के दृष्टिकोण से"
+
+[node name="LaunchWarButton" type="Button" parent="CanvasLayer/UI/RightPanel/VBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "कुरुक्षेत्र दिवस 17 (EVT_022) — 3D संग्राम"
+
+[connection signal="pressed" from="CanvasLayer/UI/RightPanel/VBox/LaunchSabhaButton" to="." method="_on_launch_sabha_pressed"]
+[connection signal="pressed" from="CanvasLayer/UI/RightPanel/VBox/LaunchWarButton" to="." method="_on_launch_war_pressed"]

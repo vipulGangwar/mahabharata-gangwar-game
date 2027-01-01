@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/character_data.gd" id="1_char"]
+
+[resource]
+script = ExtResource("1_char")
+character_id = "CHAR_KARNA"
+display_name_en = "Karna"
+display_name_hi = "कर्ण (अङ्गराज)"
+title_sanskrit = "सूर्यपुत्र • राधेय"
+allegiance = 1
+archetype = 0
+is_playable_campaign = true
+biography_hi = "सूर्य और कुन्ती के ज्येष्ठ पुत्र, सूत अधिरथ और राधा द्वारा पालित। अङ्गदेश के राजा और दुर्योधन के अटूट मित्र। परशुराम के शिष्य तथा विजय धनुष के धारक।"
+biography_en = "Eldest son of Kunti and Surya, raised by Adhiratha and Radha. Crowned King of Anga by Duryodhana. Disciple of Parashurama and wielder of Vijaya."
+family_lineage = "Surya-Kunti (raised by Suta Adhiratha)"
+gurus = PackedStringArray("Parashurama", "Dronacharya (early)")
+final_destiny = "Slain by Arjuna's Anjalika arrow on Day 17 when his chariot wheel sinks."
+max_health = 1050.0
+max_prana = 115.0
+move_speed = 6.9
+primary_weapon_id = "WPN_VIJAYA"
+possessed_astra_ids = PackedStringArray("ASTRA_BRAHMASTRA", "ASTRA_BHARGAVA", "ASTRA_NAGA", "ASTRA_AGNEYA", "WPN_VASAVI_SHAKTI")
+actually_used_astra_ids = PackedStringArray("ASTRA_BHARGAVA", "ASTRA_NAGA", "WPN_VASAVI_SHAKTI")
+primary_color = Color(0.62, 0.14, 0.12, 1)
+accent_gold_color = Color(0.95, 0.72, 0.18, 1)
+skin_tone = Color(0.74, 0.52, 0.36, 1)
+crown_style = "surya_mukut"
+theme_leitmotif_id = "theme_karna_suryaputra"

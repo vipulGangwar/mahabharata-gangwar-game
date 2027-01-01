@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/character_data.gd" id="1_char"]
+
+[resource]
+script = ExtResource("1_char")
+character_id = "CHAR_ARJUNA"
+display_name_en = "Arjuna"
+display_name_hi = "अर्जुन (गाण्डीवधारी)"
+title_sanskrit = "सव्यसाची • धनञ्जय"
+allegiance = 0
+archetype = 0
+is_playable_campaign = true
+biography_hi = "पाण्डु और कुन्ती के तृतीय पुत्र, देवराज इन्द्र के अंश। द्रोणाचार्य के प्रिय शिष्य और भगवान श्रीकृष्ण के सखा। गाण्डीव धनुष और दिव्यास्त्रों के अद्वितीय धनुर्धर।"
+biography_en = "Third Pandava, born of Kunti via Indra. Favored disciple of Drona and Sakha of Shri Krishna. Master of Gandiva and celestial Astras."
+family_lineage = "Kuru (Pandava) • Son of Pandu & Kunti"
+gurus = PackedStringArray("Dronacharya", "Kripacharya", "Indra", "Shiva")
+final_destiny = "Falls during Mahaprasthana; reunites with Krishna and brothers in Svarga."
+max_health = 1000.0
+max_prana = 120.0
+move_speed = 7.2
+primary_weapon_id = "WPN_GANDIVA"
+possessed_astra_ids = PackedStringArray("ASTRA_BRAHMASTRA", "ASTRA_BRAHMASHIRA", "ASTRA_PASHUPATA", "ASTRA_AGNEYA", "ASTRA_VARUNA", "ASTRA_VAYAVYA", "ASTRA_AINDRA")
+actually_used_astra_ids = PackedStringArray("ASTRA_BRAHMASTRA", "ASTRA_AGNEYA", "ASTRA_VARUNA", "ASTRA_VAYAVYA", "ASTRA_AINDRA", "ASTRA_SAMMOHANA")
+primary_color = Color(0.12, 0.24, 0.58, 1)
+accent_gold_color = Color(0.88, 0.71, 0.24, 1)
+skin_tone = Color(0.75, 0.56, 0.43, 1)
+crown_style = "kirita"
+theme_leitmotif_id = "theme_arjuna_gandiva"

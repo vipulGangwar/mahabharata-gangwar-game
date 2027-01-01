@@ -1,0 +1,60 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/main_menu.gd" id="1_mm"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mm")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.08, 0.05, 0.03, 1)
+
+[node name="CenterBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -180.0
+offset_right = 360.0
+offset_bottom = 180.0
+theme_override_constants/separation = 20
+
+[node name="ShlokaLabel" type="Label" parent="CenterBox"]
+layout_mode = 2
+text = "नारायणं नमस्कृत्य नरं चैव नरोत्तमम् ।
+देवीं सरस्वतीं चैव ततो जयमुदीरयेत् ॥"
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+text = "महाभारत — शाश्वत महागाथा
+MAHABHARATA: THE ETERNAL EPIC"
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="CenterBox"]
+custom_minimum_size = Vector2(320, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "प्रारम्भ करें / Enter Character Selection"
+
+[node name="QuitButton" type="Button" parent="CenterBox"]
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "निर्गम / Quit"
+
+[connection signal="pressed" from="CenterBox/StartButton" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="CenterBox/QuitButton" to="." method="_on_quit_pressed"]
