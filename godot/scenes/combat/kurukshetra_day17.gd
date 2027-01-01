@@ -9,6 +9,16 @@ extends Node3D
 @onready var controls_label: Label = $CanvasLayer/HUD/ControlsHint
 
 func _ready() -> void:
+	var we := get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we and we.environment:
+		GraphicsPipeline.configure_aaa_environment(we.environment, true)
+	var ground_mesh := get_node_or_null("BattlefieldGround/MeshInstance3D") as MeshInstance3D
+	if ground_mesh:
+		ground_mesh.material_override = GraphicsPipeline.create_procedural_pbr_material(
+			Color(0.52, 0.38, 0.24), 0.85, 0.02, 0.04, 1.5, false
+		)
+	GraphicsPipeline.create_ember_particles(self, Color(1.0, 0.55, 0.2))
+
 	var active := PerspectiveManager.active_character
 	var is_karna := active != null and active.character_id == "CHAR_KARNA"
 

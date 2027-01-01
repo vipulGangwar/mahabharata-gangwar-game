@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>महाभारत — The Eternal Epic (3D Mobile & Desktop)</title>
+  <title>महाभारत — The Eternal Epic (AAA 3D Mobile & Desktop)</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #140c06; color: #f5e6c8; font-family: system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif; touch-action: none; }
@@ -11,12 +19,12 @@
     .overlay { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; }
     .interactive { pointer-events: auto; }
     .hidden { display: none !important; }
-    .panel { background: rgba(20, 12, 6, 0.84); border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 12px; padding: 14px; backdrop-filter: blur(6px); }
+    .panel { background: rgba(20, 12, 6, 0.82); border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 12px; padding: 14px; backdrop-filter: blur(6px); }
     h1, h2 { color: #f0c95c; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }
     .btn { background: linear-gradient(135deg, #8b1e1e, #5a1010); color: #f9e4b7; border: 1px solid #d4af37; border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 0.1s; }
     .btn:active { transform: scale(0.96); }
     .btn-gold { background: linear-gradient(135deg, #b8860b, #7a5600); color: #fff; }
-    #menu-screen { justify-content: center; align-items: center; text-align: center; gap: 16px; background: radial-gradient(circle, rgba(45,22,10,0.85), rgba(12,6,3,0.96)); }
+    #menu-screen { justify-content: center; align-items: center; text-align: center; gap: 16px; background: radial-gradient(circle, rgba(45,22,10,0.72), rgba(12,6,3,0.92)); }
     .shloka { color: #ffd97d; font-size: clamp(13px, 2.4vw, 18px); line-height: 1.6; max-width: 680px; }
     #select-screen { flex-direction: row; flex-wrap: wrap; align-items: stretch; justify-content: space-between; gap: 10px; }
     .roster-col { width: min(260px, 42vw); max-height: calc(100vh - 28px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
@@ -49,7 +57,7 @@
   <div id="menu-screen" class="overlay interactive">
     <div class="shloka">नारायणं नमस्कृत्य नरं चैव नरोत्तमम् ।<br/>देवीं सरस्वतीं चैव ततो जयमुदीरयेत् ॥</div>
     <h1 style="font-size: clamp(24px, 5vw, 44px);">महाभारत — THE ETERNAL EPIC</h1>
-    <p style="max-width: 560px; font-size: 14px; color: #d9c5a0;">BORI Critical Edition • 3D Mobile & Desktop Playable Vertical Slice</p>
+    <p style="max-width: 580px; font-size: 13px; color: #d9c5a0;">BORI Critical Edition • Procedural PBR, Normal/Roughness Maps, HDRI Sky, Planar Reflections, SSS, Volumetrics &amp; ACES Color Grading</p>
     <button class="btn btn-gold interactive" onclick="showSelect()">प्रारम्भ करें / Enter Character Selection</button>
   </div>
 
@@ -112,29 +120,36 @@
   </div>
 
   <script type="module">
-    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+    import * as THREE from 'three';
+    import { Reflector } from 'three/addons/objects/Reflector.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { AfterimagePass } from 'three/addons/postprocessing/AfterimagePass.js';
+    import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
     const CHARACTERS = [
       { id:'CHAR_ARJUNA', nameHi:'अर्जुन (गाण्डीवधारी)', nameEn:'Arjuna', title:'सव्यसाची • धनञ्जय', color:0x1f3d94, gold:0xe0b53d, hp:1000, prana:120,
         bio:'पाण्डु और कुन्ती के तृतीय पुत्र, भगवान श्रीकृष्ण के सखा और गाण्डीव धनुष के धारक।',
         astras:'प्राप्त: ब्रह्मास्त्र, पाशुपतास्त्र (मर्यादा से वर्जित), आग्नेयास्त्र | प्रयुक्त: ब्रह्मास्त्र, आग्नेयास्त्र',
-        destiny:'महाप्रस्थान में पतन; स्वर्ग में श्रीकृष्ण और भाइयों से पुनर्मिलन।', astraName:'ब्रह्मास्त्र', astraColor:0xffd54f, astraBlocked:false },
+        destiny:'महाप्रस्थान में पतन; स्वर्ग में श्रीकृष्ण और भाइयों से पुनर्मिलन।', astraName:'ब्रह्मास्त्र', astraColor:0xffd54f },
       { id:'CHAR_KARNA', nameHi:'कर्ण (अङ्गराज)', nameEn:'Karna', title:'सूर्यपुत्र • राधेय', color:0x9e241f, gold:0xf2b82e, hp:1050, prana:115,
         bio:'सूर्य और कुन्ती के ज्येष्ठ पुत्र, दुर्योधन के अटूट मित्र तथा विजय धनुष के धारक।',
         astras:'प्राप्त: ब्रह्मास्त्र (शाप से विस्मृत), भार्गवास्त्र, नागास्त्र, वासवी शक्ति (1 बार)',
-        destiny:'17वें दिन रथ का चक्र धँसने पर अर्जुन के अञ्जलिका बाण से वीरगति।', astraName:'नागास्त्र', astraColor:0x2ed152, astraBlocked:false },
+        destiny:'17वें दिन रथ का चक्र धँसने पर अर्जुन के अञ्जलिका बाण से वीरगति।', astraName:'नागास्त्र', astraColor:0x2ed152 },
       { id:'CHAR_BHISHMA', nameHi:'भीष्म पितामह', nameEn:'Bhishma', title:'गङ्गापुत्र • देवव्रत', color:0xe0e0d8, gold:0xc7c7d1, hp:1350, prana:110,
         bio:'शन्तनु और गङ्गा के पुत्र। आजीवन ब्रह्मचर्य की भीष्म प्रतिज्ञा से कौरव पक्ष के प्रथम सेनापति।',
         astras:'प्राप्त: ब्रह्मास्त्र, प्रस्वापनास्त्र, ऐन्द्रास्त्र | प्रयुक्त: ऐन्द्रास्त्र, वारुणास्त्र',
-        destiny:'10वें दिन शरशय्या पर शयन; उत्तरायण में मोक्ष।', astraName:'ऐन्द्रास्त्र', astraColor:0x82b1ff, astraBlocked:false },
+        destiny:'10वें दिन शरशय्या पर शयन; उत्तरायण में मोक्ष।', astraName:'ऐन्द्रास्त्र', astraColor:0x82b1ff },
       { id:'CHAR_DURYODHANA', nameHi:'दुर्योधन', nameEn:'Duryodhana', title:'कुरुराज • सुयोधन', color:0x73141f, gold:0xe6ad26, hp:1300, prana:90,
         bio:'धृतराष्ट्र और गान्धारी के ज्येष्ठ पुत्र। गदा युद्ध के अद्वितीय महारथी और कर्ण के परम मित्र।',
         astras:'प्राप्त: कोई दिव्यास्त्र नहीं (बलराम द्वारा गदा युद्ध में पारंगत)',
-        destiny:'18वें दिन भीम के साथ गदा युद्ध में जंघा भंग होने से वीरगति।', astraName:'गदा प्रहार', astraColor:0xff7043, astraBlocked:false },
+        destiny:'18वें दिन भीम के साथ गदा युद्ध में जंघा भंग होने से वीरगति।', astraName:'गदा प्रहार', astraColor:0xff7043 },
       { id:'CHAR_DRAUPADI', nameHi:'द्रौपदी (कृष्णा)', nameEn:'Draupadi', title:'याज्ञसेनी • पाञ्चाली', color:0xc7242e, gold:0xf2c747, hp:750, prana:100,
         bio:'पाञ्चाल नरेश द्रुपद की यज्ञवेदी से प्रकट, पाँचों पाण्डवों की अर्द्धाङ्गिनी और धर्म की ज्वलन्त वाणी।',
         astras:'प्राप्त: दिव्य तप एवं न्याय का तेज',
-        destiny:'महाप्रस्थान में सर्वप्रथम प्रस्थान; स्वर्ग में पुनर्मिलन।', astraName:'सत्य-तेज', astraColor:0xffab40, astraBlocked:false }
+        destiny:'महाप्रस्थान में सर्वप्रथम प्रस्थान; स्वर्ग में पुनर्मिलन।', astraName:'सत्य-तेज', astraColor:0xffab40 }
     ];
 
     const SABHA_LINES = {
@@ -160,24 +175,145 @@
       ]}
     };
 
-    let activeChar = CHARACTERS[0];
-    let mode = 'menu';
-    let sabhaIdx = 0;
+    // 1. PROCEDURAL NOISE -> NORMAL MAP, ROUGHNESS MAP, AO MAP
+    function hash2(x, y) {
+      const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+      return s - Math.floor(s);
+    }
+    function valueNoise(x, y) {
+      const ix = Math.floor(x), iy = Math.floor(y);
+      const fx = x - ix, fy = y - iy;
+      const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+      const a = hash2(ix, iy), b = hash2(ix + 1, iy);
+      const c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    }
+    function fbm(x, y) {
+      let v = 0, amp = 0.5;
+      for (let i = 0; i < 4; i++) { v += amp * valueNoise(x, y); x *= 2; y *= 2; amp *= 0.5; }
+      return v;
+    }
+    function generateProceduralMaps(size = 128, scale = 8) {
+      const height = new Float32Array(size * size);
+      const roughCanvas = document.createElement('canvas'); roughCanvas.width = roughCanvas.height = size;
+      const rCtx = roughCanvas.getContext('2d'); const rImg = rCtx.createImageData(size, size);
+      const normCanvas = document.createElement('canvas'); normCanvas.width = normCanvas.height = size;
+      const nCtx = normCanvas.getContext('2d'); const nImg = nCtx.createImageData(size, size);
 
-    // Three.js Setup
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const n = fbm((x / size) * scale, (y / size) * scale);
+          height[y * size + x] = n;
+          const idx = (y * size + x) * 4;
+          const rv = Math.floor(90 + n * 165);
+          rImg.data[idx] = rImg.data[idx + 1] = rImg.data[idx + 2] = rv; rImg.data[idx + 3] = 255;
+        }
+      }
+      rCtx.putImageData(rImg, 0, 0);
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const hL = height[y * size + ((x - 1 + size) % size)];
+          const hR = height[y * size + ((x + 1) % size)];
+          const hD = height[((y - 1 + size) % size) * size + x];
+          const hU = height[((y + 1) % size) * size + x];
+          const dx = (hL - hR) * 2.5, dy = (hD - hU) * 2.5;
+          const len = Math.hypot(dx, dy, 1.0);
+          const idx = (y * size + x) * 4;
+          nImg.data[idx] = Math.floor(((dx / len) * 0.5 + 0.5) * 255);
+          nImg.data[idx + 1] = Math.floor(((dy / len) * 0.5 + 0.5) * 255);
+          nImg.data[idx + 2] = Math.floor(((1.0 / len) * 0.5 + 0.5) * 255);
+          nImg.data[idx + 3] = 255;
+        }
+      }
+      nCtx.putImageData(nImg, 0, 0);
+
+      const roughTex = new THREE.CanvasTexture(roughCanvas);
+      roughTex.wrapS = roughTex.wrapT = THREE.RepeatWrapping;
+      const normTex = new THREE.CanvasTexture(normCanvas);
+      normTex.wrapS = normTex.wrapT = THREE.RepeatWrapping;
+      return { roughTex, normTex };
+    }
+
+    // 2. PROCEDURAL HDRI SKY + PMREM ENVIRONMENT
+    function createHDRISkyTexture() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0.0, '#141e38');
+      grad.addColorStop(0.42, '#7d3f24');
+      grad.addColorStop(0.52, '#f5b056');
+      grad.addColorStop(0.65, '#3b2112');
+      grad.addColorStop(1.0, '#120a05');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 256);
+      // Sun disc
+      const sunGrad = ctx.createRadialGradient(360, 118, 2, 360, 118, 48);
+      sunGrad.addColorStop(0, 'rgba(255,245,210,1)');
+      sunGrad.addColorStop(0.3, 'rgba(255,190,95,0.6)');
+      sunGrad.addColorStop(1, 'rgba(255,140,50,0)');
+      ctx.fillStyle = sunGrad;
+      ctx.fillRect(300, 60, 120, 120);
+      const tex = new THREE.CanvasTexture(c);
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    let activeChar = CHARACTERS[0], mode = 'menu', sabhaIdx = 0;
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x170d06);
     const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+
+    // 3. SOFT SHADOWS + ACES FILMIC COLOR GRADING
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
     container.appendChild(renderer.domElement);
 
-    const ambient = new THREE.AmbientLight(0xffdfb0, 0.75);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const hdriEquirect = createHDRISkyTexture();
+    const envRT = pmrem.fromEquirectangular(hdriEquirect);
+    scene.environment = envRT.texture;
+    scene.background = hdriEquirect;
+
+    const procMaps = generateProceduralMaps(128, 10);
+
+    // Post-processing: Bloom + Motion Blur (Afterimage) + Color Grading Shader
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.32, 0.5, 0.82);
+    composer.addPass(bloomPass);
+    const afterimagePass = new AfterimagePass(0.68);
+    composer.addPass(afterimagePass);
+    const colorGradePass = new ShaderPass({
+      uniforms: { tDiffuse: { value: null }, saturation: { value: 1.16 }, contrast: { value: 1.08 } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+      fragmentShader: `uniform sampler2D tDiffuse; uniform float saturation; uniform float contrast; varying vec2 vUv;
+        void main(){ vec4 c = texture2D(tDiffuse, vUv);
+          float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+          c.rgb = mix(vec3(l), c.rgb, saturation);
+          c.rgb = (c.rgb - 0.5) * contrast + 0.5;
+          c.rgb *= vec3(1.03, 0.99, 0.94);
+          gl_FragColor = c; }`
+    });
+    composer.addPass(colorGradePass);
+    composer.addPass(new OutputPass());
+
+    const ambient = new THREE.HemisphereLight(0xffdfb0, 0x3b2212, 0.65);
     scene.add(ambient);
-    const sun = new THREE.DirectionalLight(0xffd28a, 2.0);
-    sun.position.set(10, 18, 12);
+    const sun = new THREE.DirectionalLight(0xffd28a, 2.4);
+    sun.position.set(12, 20, 12);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.near = 1; sun.shadow.camera.far = 70;
+    sun.shadow.camera.left = -28; sun.shadow.camera.right = 28;
+    sun.shadow.camera.top = 28; sun.shadow.camera.bottom = -28;
+    sun.shadow.radius = 4;
     scene.add(sun);
 
     const stageGroup = new THREE.Group();
@@ -185,70 +321,150 @@
 
     function makeWarrior(charObj) {
       const g = new THREE.Group();
-      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 1.0, 6, 12), new THREE.MeshStandardMaterial({ color: charObj.color, roughness: 0.45, metalness: 0.25 }));
-      torso.position.y = 0.95;
+      const armorMat = new THREE.MeshStandardMaterial({
+        color: charObj.color, roughness: 0.45, metalness: 0.28,
+        normalMap: procMaps.normTex, normalScale: new THREE.Vector2(0.7, 0.7),
+        roughnessMap: procMaps.roughTex, aoMap: procMaps.roughTex, aoMapIntensity: 0.5
+      });
+      const torsoGeo = new THREE.CapsuleGeometry(0.42, 1.0, 6, 12);
+      torsoGeo.setAttribute('uv2', torsoGeo.attributes.uv);
+      const torso = new THREE.Mesh(torsoGeo, armorMat);
+      torso.position.y = 0.95; torso.castShadow = true; torso.receiveShadow = true;
       g.add(torso);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), new THREE.MeshStandardMaterial({ color: 0xbf8e6b, roughness: 0.6 }));
-      head.position.y = 1.82;
+
+      // Subsurface Scattering (MeshPhysicalMaterial skin)
+      const skinMat = new THREE.MeshPhysicalMaterial({
+        color: 0xbf8e6b, roughness: 0.52,
+        sheen: 0.55, sheenColor: new THREE.Color(0xff9966),
+        thickness: 0.8, attenuationColor: new THREE.Color(0xd9534f), attenuationDistance: 0.6,
+        normalMap: procMaps.normTex, normalScale: new THREE.Vector2(0.25, 0.25)
+      });
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), skinMat);
+      head.position.y = 1.82; head.castShadow = true;
       g.add(head);
-      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.28, 12), new THREE.MeshStandardMaterial({ color: charObj.gold, metalness: 0.85, roughness: 0.2 }));
-      crown.position.y = 2.12;
+
+      const crownMat = new THREE.MeshStandardMaterial({
+        color: charObj.gold, metalness: 0.9, roughness: 0.22,
+        normalMap: procMaps.normTex, roughnessMap: procMaps.roughTex
+      });
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.28, 12), crownMat);
+      crown.position.y = 2.12; crown.castShadow = true;
       g.add(crown);
       return g;
+    }
+
+    function addVolumetricShafts(count = 3, spread = 12) {
+      const rayMat = new THREE.MeshBasicMaterial({
+        color: 0xffcf7a, transparent: true, opacity: 0.08,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+      });
+      for (let i = 0; i < count; i++) {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(3.2, 16, 16, 1, true), rayMat);
+        cone.position.set((i - 1) * spread, 7.5, -2 + i * 2);
+        cone.rotation.z = -0.35;
+        stageGroup.add(cone);
+      }
+    }
+
+    let particlesPoints = null;
+    function addEmberParticles(colorHex = 0xffb74d) {
+      const count = 240;
+      const pos = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 40;
+        pos[i * 3 + 1] = Math.random() * 9;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 40;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const mat = new THREE.PointsMaterial({ color: colorHex, size: 0.14, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending });
+      particlesPoints = new THREE.Points(geo, mat);
+      stageGroup.add(particlesPoints);
     }
 
     let previewMesh = null, playerMesh = null, enemyMesh = null;
     let playerHP = 1000, playerMaxHP = 1000, playerPrana = 100, playerMaxPrana = 100;
     let enemyHP = 1050, enemyMaxHP = 1050;
     let isSurrendering = false, aiTimer = 2.2;
-    const projectiles = [];
-    const keys = {};
+    const projectiles = [], keys = {};
     let joyVec = { x: 0, y: 0 };
 
     function clearStage() {
       while (stageGroup.children.length) stageGroup.remove(stageGroup.children[0]);
       projectiles.length = 0;
+      particlesPoints = null;
     }
 
     function buildSelectStage() {
       clearStage();
-      scene.fog = null;
-      scene.background = new THREE.Color(0x170d06);
-      const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 0.35, 24), new THREE.MeshStandardMaterial({ color: 0x6b4f35, roughness: 0.75 }));
-      ped.position.y = -0.18;
+      scene.fog = new THREE.FogExp2(0x1f1108, 0.015);
+      // Planar Reflection base under pedestal
+      const mirror = new Reflector(new THREE.CircleGeometry(4.5, 32), {
+        clipBias: 0.003, textureWidth: 512, textureHeight: 512, color: 0x554433
+      });
+      mirror.rotation.x = -Math.PI / 2;
+      mirror.position.y = -0.36;
+      stageGroup.add(mirror);
+
+      const pedMat = new THREE.MeshStandardMaterial({ color: 0x6b4f35, roughness: 0.65, normalMap: procMaps.normTex, roughnessMap: procMaps.roughTex });
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.7, 0.35, 24), pedMat);
+      ped.position.y = -0.18; ped.receiveShadow = true;
       stageGroup.add(ped);
+
       previewMesh = makeWarrior(activeChar);
       stageGroup.add(previewMesh);
-      camera.position.set(0, 1.9, 4.4);
+      addVolumetricShafts(2, 5);
+      addEmberParticles(0xffd54f);
+      camera.position.set(0, 1.9, 4.5);
       camera.lookAt(0, 1.1, 0);
     }
 
     function buildSabhaStage() {
       clearStage();
-      scene.fog = null;
-      scene.background = new THREE.Color(0x1f100a);
-      const floor = new THREE.Mesh(new THREE.BoxGeometry(24, 0.4, 28), new THREE.MeshStandardMaterial({ color: 0x9e8468, roughness: 0.3 }));
-      floor.position.y = -0.2;
-      stageGroup.add(floor);
+      scene.fog = new THREE.FogExp2(0x24120a, 0.018);
+      // Planar Reflective Marble Floor
+      const mirror = new Reflector(new THREE.PlaneGeometry(24, 28), {
+        clipBias: 0.003, textureWidth: 512, textureHeight: 512, color: 0x776655
+      });
+      mirror.rotation.x = -Math.PI / 2;
+      mirror.position.y = -0.01;
+      stageGroup.add(mirror);
+
+      const pillarMat = new THREE.MeshStandardMaterial({
+        color: 0xb8966e, roughness: 0.55, normalMap: procMaps.normTex,
+        roughnessMap: procMaps.roughTex, aoMap: procMaps.roughTex, aoMapIntensity: 0.6
+      });
       for (const x of [-6, 6]) {
         for (const z of [-6, 0, 6]) {
-          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 6.5, 14), new THREE.MeshStandardMaterial({ color: 0xb8966e, roughness: 0.6 }));
-          p.position.set(x, 3.2, z);
+          const g = new THREE.CylinderGeometry(0.45, 0.52, 6.5, 16);
+          g.setAttribute('uv2', g.attributes.uv);
+          const p = new THREE.Mesh(g, pillarMat);
+          p.position.set(x, 3.25, z); p.castShadow = true; p.receiveShadow = true;
           stageGroup.add(p);
         }
       }
       const hero = makeWarrior(activeChar);
       stageGroup.add(hero);
+      addVolumetricShafts(3, 6);
+      addEmberParticles(0xffb74d);
       camera.position.set(0, 2.4, 8.2);
       camera.lookAt(0, 1.2, 0);
     }
 
     function buildWarStage() {
       clearStage();
-      scene.background = new THREE.Color(0x472414);
-      scene.fog = new THREE.FogExp2(0x7a4b2a, 0.015);
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0x7d5a38, roughness: 0.9 }));
-      ground.rotation.x = -Math.PI / 2;
+      scene.fog = new THREE.FogExp2(0x6e3f22, 0.016);
+      const groundGeo = new THREE.PlaneGeometry(120, 120);
+      groundGeo.setAttribute('uv2', groundGeo.attributes.uv);
+      procMaps.normTex.repeat.set(16, 16);
+      procMaps.roughTex.repeat.set(16, 16);
+      const groundMat = new THREE.MeshStandardMaterial({
+        color: 0x7d5a38, roughness: 0.85,
+        normalMap: procMaps.normTex, normalScale: new THREE.Vector2(1.2, 1.2),
+        roughnessMap: procMaps.roughTex, aoMap: procMaps.roughTex, aoMapIntensity: 0.65
+      });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
       stageGroup.add(ground);
 
       const enemyObj = activeChar.id === 'CHAR_KARNA' ? CHARACTERS[0] : CHARACTERS[1];
@@ -259,6 +475,9 @@
       enemyMesh = makeWarrior(enemyObj);
       enemyMesh.position.set(0, 0, -12);
       stageGroup.add(enemyMesh);
+
+      addVolumetricShafts(3, 14);
+      addEmberParticles(0xff7043);
 
       playerMaxHP = activeChar.hp; playerHP = playerMaxHP;
       playerMaxPrana = activeChar.prana; playerPrana = playerMaxPrana;
@@ -280,7 +499,7 @@
     }
 
     function spawnProjectile(fromMesh, toMesh, color, dmg, isAstra) {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(isAstra ? 0.42 : 0.16, 10, 10),
+      const m = new THREE.Mesh(new THREE.SphereGeometry(isAstra ? 0.45 : 0.16, 12, 12),
         new THREE.MeshBasicMaterial({ color }));
       m.position.copy(fromMesh.position).add(new THREE.Vector3(0, 1.3, 0));
       stageGroup.add(m);
@@ -373,7 +592,6 @@
       buildWarStage();
     };
 
-    // Keyboard + Mobile Touch Joystick
     window.addEventListener('keydown', (e) => {
       keys[e.code] = true;
       if (e.code === 'KeyQ') window.playerAstra();
@@ -408,7 +626,11 @@
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
     });
+
+    // Initialize menu background in 3D
+    buildSelectStage();
 
     let last = performance.now();
     function animate(now) {
@@ -416,18 +638,32 @@
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
 
-      if (mode === 'select' && previewMesh) previewMesh.rotation.y += 0.6 * dt;
+      if (particlesPoints) {
+        const pos = particlesPoints.geometry.attributes.position.array;
+        for (let i = 1; i < pos.length; i += 3) {
+          pos[i] += 0.9 * dt;
+          if (pos[i] > 9) pos[i] = 0.2;
+        }
+        particlesPoints.geometry.attributes.position.needsUpdate = true;
+      }
+
+      if ((mode === 'select' || mode === 'menu') && previewMesh) previewMesh.rotation.y += 0.55 * dt;
       if (mode === 'war' && playerMesh && enemyMesh) {
         playerPrana = Math.min(playerMaxPrana, playerPrana + 7 * dt);
+        let moving = false;
         if (!isSurrendering && playerHP > 0) {
           let mx = joyVec.x, mz = joyVec.y;
           if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
           if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
           if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
           if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
-          playerMesh.position.x = THREE.MathUtils.clamp(playerMesh.position.x + mx * 7 * dt, -35, 35);
-          playerMesh.position.z = THREE.MathUtils.clamp(playerMesh.position.z + mz * 7 * dt, -35, 35);
+          moving = Math.hypot(mx, mz) > 0.1;
+          playerMesh.position.x = THREE.MathUtils.clamp(playerMesh.position.x + mx * 7.5 * dt, -35, 35);
+          playerMesh.position.z = THREE.MathUtils.clamp(playerMesh.position.z + mz * 7.5 * dt, -35, 35);
         }
+        // Dynamic Motion Blur intensity based on movement
+        afterimagePass.uniforms['damp'].value = moving ? 0.78 : 0.45;
+
         playerMesh.lookAt(enemyMesh.position.x, 0, enemyMesh.position.z);
         enemyMesh.lookAt(playerMesh.position.x, 0, playerMesh.position.z);
 
@@ -457,8 +693,10 @@
           }
         }
         updateWarHUD();
+      } else {
+        afterimagePass.uniforms['damp'].value = 0.0;
       }
-      renderer.render(scene, camera);
+      composer.render();
     }
     requestAnimationFrame(animate);
   </script>

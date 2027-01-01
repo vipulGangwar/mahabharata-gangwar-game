@@ -11,6 +11,16 @@ var _lines: Array = []
 var _line_idx: int = 0
 
 func _ready() -> void:
+	var we := get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we and we.environment:
+		GraphicsPipeline.configure_aaa_environment(we.environment, false)
+	var floor_mesh := get_node_or_null("SabhaFloor") as MeshInstance3D
+	if floor_mesh:
+		floor_mesh.material_override = GraphicsPipeline.create_procedural_pbr_material(
+			Color(0.68, 0.58, 0.46), 0.14, 0.2, 0.03, 0.6, false
+		)
+	GraphicsPipeline.create_ember_particles(self, Color(1.0, 0.78, 0.35))
+
 	var evt := TimelineManager.get_event("EVT_015")
 	if evt == null:
 		return

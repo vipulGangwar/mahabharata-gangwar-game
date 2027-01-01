@@ -22,6 +22,7 @@ TimelineManager="*res://systems/timeline_manager.gd"
 PerspectiveManager="*res://systems/perspective_manager.gd"
 AstraSystem="*res://systems/astra_system.gd"
 AudioDirector="*res://systems/audio_director.gd"
+GraphicsPipeline="*res://systems/graphics_pipeline.gd"
 
 [display]
 

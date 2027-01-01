@@ -43,18 +43,19 @@ func _apply_character_visuals() -> void:
 		return
 	var body_mesh := visual_root.get_node_or_null("TorsoMesh") as MeshInstance3D
 	if body_mesh:
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = character_data.primary_color
-		mat.metallic = 0.25
-		mat.roughness = 0.45
-		body_mesh.material_override = mat
+		body_mesh.material_override = GraphicsPipeline.create_procedural_pbr_material(
+			character_data.primary_color, 0.45, 0.25, 0.05, 1.1, false
+		)
+	var head_mesh := visual_root.get_node_or_null("HeadMesh") as MeshInstance3D
+	if head_mesh:
+		head_mesh.material_override = GraphicsPipeline.create_procedural_pbr_material(
+			character_data.skin_tone, 0.55, 0.0, 0.08, 0.4, true
+		)
 	var crown_mesh := visual_root.get_node_or_null("CrownMesh") as MeshInstance3D
 	if crown_mesh:
-		var gmat := StandardMaterial3D.new()
-		gmat.albedo_color = character_data.accent_gold_color
-		gmat.metallic = 0.85
-		gmat.roughness = 0.22
-		crown_mesh.material_override = gmat
+		crown_mesh.material_override = GraphicsPipeline.create_procedural_pbr_material(
+			character_data.accent_gold_color, 0.22, 0.88, 0.07, 0.8, false
+		)
 
 func _physics_process(delta: float) -> void:
 	if current_health <= 0.0:
